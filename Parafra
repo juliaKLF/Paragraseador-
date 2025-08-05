@@ -1,0 +1,33 @@
+# Instale os pacotes antes de rodar:
+# pip install textblob transformers torch sentencepiece
+
+from textblob import TextBlob
+from transformers import pipeline
+
+# Inicializa o modelo de paráfrase
+paraphraser = pipeline("text2text-generation", model="Vamsi/T5_Paraphrase_Paws", framework="pt")
+
+def corrigir_texto(texto):
+    """Corrige erros ortográficos e gramaticais"""
+    blob = TextBlob(texto)
+    return str(blob.correct())
+
+def parafrasear_texto(texto):
+    """Reescreve o texto mantendo o significado"""
+    input_text = f"paraphrase: {texto} </s>"
+    resultado = paraphraser(input_text, max_length=256, do_sample=True, top_k=120, top_p=0.95, num_return_sequences=1)
+    return resultado[0]['generated_text']
+
+# ========================
+# Exemplo de uso
+# ========================
+if __name__ == "__main__":
+    texto_original = input("Digite o texto que deseja corrigir e parafrasear:\n")
+
+    print("\n🔧 Texto Corrigido:")
+    texto_corrigido = corrigir_texto(texto_original)
+    print(texto_corrigido)
+
+    print("\n♻️ Texto Parafraseado:")
+    texto_parafraseado = parafrasear_texto(texto_corrigido)
+    print(texto_parafraseado)
